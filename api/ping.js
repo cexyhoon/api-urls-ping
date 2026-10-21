@@ -1,26 +1,44 @@
 import axios from "axios";
-import fs from "fs";
-import path from "path";
+
+const API_URL =
+  "https://raw.githubusercontent.com/bdrakib6t9/HOON/main/apiUrl.json";
 
 export default async function handler(req, res) {
   try {
-    // 📁 JSON read manually (safe way)
-    const filePath = path.join(process.cwd(), "data", "urls.json");
-    const raw = fs.readFileSync(filePath, "utf-8");
-    const urlsData = JSON.parse(raw);
+    // 🌐 GitHub Raw থেকে API URLs নেওয়া
+    const { data: urlsData } = await axios.get(API_URL, {
+      timeout: 15000
+    });
 
-    const urls = urlsData.urls;
+    if (!urlsData || typeof urlsData !== "object") {
+      throw new Error("Invalid apiUrl.json");
+    }
+
+    // Object-এর সব URL নেওয়া
+    const urls = Object.values(urlsData).filter(
+      (url) =>
+        typeof url === "string" &&
+        /^https?:\/\//i.test(url)
+    );
+
+    if (!urls.length) {
+      throw new Error("No valid URLs found in apiUrl.json");
+    }
 
     const results = await Promise.allSettled(
       urls.map(async (url) => {
         try {
           const start = Date.now();
 
-          await axios.get(url, { timeout: 10000 });
+          const response = await axios.get(url, {
+            timeout: 10000,
+            validateStatus: () => true
+          });
 
           return {
             url,
             status: "success",
+            httpStatus: response.status,
             time: Date.now() - start
           };
         } catch (err) {
@@ -35,8 +53,9 @@ export default async function handler(req, res) {
 
     res.status(200).json({
       success: true,
+      source: API_URL,
       total: urls.length,
-      results
+      results: results.map((item) => item.value ?? item.reason)
     });
 
   } catch (err) {
