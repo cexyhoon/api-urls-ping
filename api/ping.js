@@ -43,7 +43,7 @@ export default async function handler(req, res) {
       SOURCES.map(async (source) => {
         try {
           const response = await axios.get(source, {
-            timeout: 4000,
+            timeout: 3500,
             responseType: "json"
           });
 
@@ -86,7 +86,7 @@ export default async function handler(req, res) {
 
         try {
           const response = await axios.get(url, {
-            timeout: 6000,
+            timeout: 5500,
             validateStatus: () => true
           });
 
