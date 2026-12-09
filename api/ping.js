@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API_URL =
-  "https://raw.githubusercontent.com/bdrakib6t9/HOON/main/apiUrl.json";
+  "https://raw.githubusercontent.com/bdrakib123/HOON/main/apiUrl.json";
 
 export default async function handler(req, res) {
   try {
